@@ -12,7 +12,8 @@ export type GroupCategoryType =
   | "Jobs"
   | "Job Seekers"
   | "Health"
-  | "Foods";
+  | "Foods"
+  | "Food";
 
 interface ServiceCategorySelectorProps {
   onServiceSelect: (selection: ServiceSelection) => void;

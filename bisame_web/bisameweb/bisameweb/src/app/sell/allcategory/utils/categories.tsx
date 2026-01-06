@@ -1,15 +1,21 @@
-import React from "react";
 import { ServiceCategorySelector } from "@/app/components/PostAd/ServiceCategorySelector/ServiceCategorySelector";
 import type { ServiceSelection } from "@/app/components/PostAd/ServiceCategorySelector/useServiceSelector";
 
 export type Group =
   | "services"
+  | "Services"
   | "products"
+  | "Buy and Sell"
   | "books"
+  | "Books"
   | "jobs"
+  | "Jobs"
   | "foods"
+  | "Food"
   | "jobseek"
-  | "health";
+  | "Job Seekers"
+  | "health"
+  | "Health";
 
 export interface HandleGroupInputProps {
   onServiceSelect: (selection: ServiceSelection) => void;
@@ -24,9 +30,11 @@ export const handleGroupInput = (
 ) => {
   switch (group) {
     case "services":
+    case "Services":
       return <ServiceCategorySelector {...props} group="Services" />;
 
     case "products":
+    case "Buy and Sell":
       return (
         <ServiceCategorySelector
           placeholder="Select a product..."
@@ -36,6 +44,7 @@ export const handleGroupInput = (
       );
 
     case "books":
+    case "Books":
       return (
         <ServiceCategorySelector
           group="Books"
@@ -45,6 +54,7 @@ export const handleGroupInput = (
       );
 
     case "jobs":
+    case "Jobs":
       return (
         <ServiceCategorySelector
           group="Jobs"
@@ -54,6 +64,7 @@ export const handleGroupInput = (
       );
 
     case "foods":
+    case "Food":
       return (
         <ServiceCategorySelector
           group="Foods"
@@ -63,6 +74,7 @@ export const handleGroupInput = (
       );
 
     case "jobseek":
+    case "Job Seekers":
       return (
         <ServiceCategorySelector
           group="Job Seekers"
@@ -72,6 +84,7 @@ export const handleGroupInput = (
       );
 
     case "health":
+    case "Health":
       return (
         <ServiceCategorySelector
           group="Health"

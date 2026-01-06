@@ -1,5 +1,6 @@
-import { fetcher } from "@/app/Messages/utils";
-import { useEffect } from "react";
+import { buildProfileUrl, httpClient, LISTINGS_ENDPOINTS } from "@/lib";
+import { AxiosResponse } from "axios";
+import { useCallback, useEffect } from "react";
 import useSWR from "swr";
 
 type ListingDetailsResponse<T = unknown> = {
@@ -17,55 +18,96 @@ interface UseFetchProductByIdReturn<T> {
 
 const useFetchProductById = <T = unknown>(
   productId: string,
-  enabled: boolean = true // Add enabled flag to control fetching
+  enabled: boolean = true
 ): UseFetchProductByIdReturn<T> => {
-  // Only create the API URL if enabled and productId exists
-  const apiUrl =
-    enabled && productId ? `/api/listing-details?id=${productId}` : null;
+  // Create the API URL - use null to disable SWR fetching when needed
+  const newApiUrl =
+    enabled && productId
+      ? `${buildProfileUrl(LISTINGS_ENDPOINTS.list)}/${productId}`
+      : null;
 
-  const jsonFetcher = async (
-    url: string
-  ): Promise<ListingDetailsResponse<T>> => {
-    const res = await fetcher(url);
 
-    if (!res) {
-      throw new Error("No response from server");
-    }
+  // Memoized fetcher function
+  const fetcher = useCallback(
+    async (url: string): Promise<ListingDetailsResponse<T>> => {
+      if (!productId) {
+        throw new Error("Product ID is required");
+      }
 
-    if (res instanceof Response) {
-      const json = (await res.json()) as unknown;
-      return json as ListingDetailsResponse<T>;
-    }
+      try {
+        const res: AxiosResponse<ListingDetailsResponse<T>> =
+          await httpClient.get(url);
 
-    return res as unknown as ListingDetailsResponse<T>;
-  };
+        if (!res.data) {
+          throw new Error("No response data from server");
+        }
+
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        console.log(res.data)
+        return res.data;
+      } catch (error: any) {
+        // Re-throw with more context
+        throw new Error(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Failed to fetch product"
+        );
+      }
+    },
+    [productId]
+  );
 
   const {
     data: productData,
     error,
     isLoading: isLoadingProduct,
     mutate: refresh,
-  } = useSWR<ListingDetailsResponse<T>>(apiUrl, jsonFetcher, {
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-  });
+  } = useSWR<ListingDetailsResponse<T>>(
+    newApiUrl, // Will be null when disabled or no productId
+    fetcher,
+    {
+      // SWR configuration options
+      revalidateOnFocus: false, // Don't refetch on window focus
+      revalidateOnReconnect: true, // Refetch on reconnect
+      shouldRetryOnError: true, // Retry on error
+      errorRetryCount: 3, // Retry 3 times
+      dedupingInterval: 2000, // Dedupe requests within 2 seconds
+    }
+  );
 
+  // Manual refetch function
+  const refetch = useCallback(() => {
+    if (enabled && newApiUrl) {
+      void refresh();
+    }
+  }, [enabled, newApiUrl, refresh]);
+
+  // Auto-refetch when dependencies change
+  // Remove this useEffect if you don't want automatic refetching
   useEffect(() => {
     if (productId && enabled) {
-      void refresh();
+      refetch();
     }
-  }, [productId, enabled, refresh]);
-
-  const newProductData = productData?.data;
-
-  const refetch = () => {
-    if (enabled) {
-      void refresh();
-    }
-  };
+  }, [productId, enabled, refetch]);
 
   return {
-    newProductData,
+    newProductData: productData?.data,
     isLoadingProduct,
     errorProduct: error,
     refetch,
