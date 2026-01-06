@@ -21,6 +21,14 @@ export const metadata: Metadata = {
   description: "We connect your business to customers",
 };
 
+/**
+ * Compose the application's root HTML layout with authentication, performance, and data-fetching providers plus global navigation and UI elements.
+ *
+ * Renders an html/body wrapper that applies global fonts and antialiasing, wraps content with AuthProvider and SpeedInsights, conditionally renders the notification and navigation bars (including BottomNav), provides SWR context for `children`, and mounts the toast container and footer.
+ *
+ * @param children - Page content to render inside the SWRProvider (main application content).
+ * @returns The root React element representing the full application layout.
+ */
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -38,7 +46,7 @@ export default function RootLayout({
             <NotificationBar />
             <TopNav />
             <MiddleNav />
-            {/* <BottomNav /> */}
+            <BottomNav />
           </ConditionalNavigation>
           <SWRProvider>{children}</SWRProvider>
           <Toaster position="top-right" />
